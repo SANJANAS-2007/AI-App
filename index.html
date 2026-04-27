@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Presentation Generator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-top: 0;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        #status {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>AI Slide Generator</h1>
+    
+    <div class="form-group">
+        <label for="topic">Presentation Topic:</label>
+        <input type="text" id="topic" placeholder="e.g., Quantum Computing, The Roman Empire" required>
+    </div>
+
+    <div class="form-group">
+        <label for="grade">Audience Proficiency (Grade Level):</label>
+        <select id="grade">
+            <option value="Elementary School (Beginner)">Elementary School (Beginner)</option>
+            <option value="Middle School">Middle School</option>
+            <option value="High School">High School</option>
+            <option value="College Undergraduate">College Undergraduate</option>
+            <option value="PhD / Expert Level">PhD / Expert Level</option>
+            <option value="General Public">General Public (Accessible)</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="position">Target Audience Role:</label>
+        <select id="position">
+            <option value="Students">Students</option>
+            <option value="Educators">Educators / Teachers</option>
+            <option value="Investors">Investors / Stakeholders</option>
+            <option value="Business Executives">Business Executives</option>
+            <option value="Engineers">Engineers / Technical Staff</option>
+            <option value="General Audience">General Audience</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="region">Cultural Region (For Local Examples):</label>
+        <select id="region">
+            <option value="North America">North America</option>
+            <option value="Latin America">Latin America</option>
+            <option value="Europe">Europe</option>
+            <option value="India">India</option>
+            <option value="East Asia">East Asia</option>
+            <option value="Middle East">Middle East</option>
+            <option value="Africa">Africa</option>
+            <option value="Global">Global / Neutral</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="theme">Visual Theme:</label>
+        <select id="theme">
+            <option value="Minimalist">Minimalist (Light)</option>
+            <option value="Dark">Dark Mode</option>
+            <option value="Corporate">Corporate (Navy Blue)</option>
+            <option value="Nature">Nature (Soft Green)</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="style">Presentation Style:</label>
+        <select id="style">
+            <option value="Academic">Academic & Analytical</option>
+            <option value="Storytelling">Narrative Storytelling</option>
+            <option value="Business Pitch">Business Pitch</option>
+            <option value="Technical Briefing">Technical Briefing</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="language">Presentation Language:</label>
+        <select id="language">
+            <option value="English">English</option>
+            <option value="Spanish">Spanish</option>
+            <option value="French">French</option>
+            <option value="German">German</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Mandarin">Mandarin</option>
+            <option value="Arabic">Arabic</option>
+            <option value="Japanese">Japanese</option>
+        </select>
+    </div>
+
+    <button id="generateBtn" onclick="generatePresentation()">Generate Presentation</button>
+    <div id="status"></div>
+</div>
+
+<script>
+    async function generatePresentation() {
+        const btn = document.getElementById("generateBtn");
+        const status = document.getElementById("status");
+        
+        // Grab all values from the UI
+        const payload = {
+            topic: document.getElementById("topic").value,
+            grade: document.getElementById("grade").value,
+            position: document.getElementById("position").value,
+            region: document.getElementById("region").value,
+            theme: document.getElementById("theme").value,
+            style: document.getElementById("style").value,
+            language: document.getElementById("language").value 
+        };
+
+        // Only need to check the topic now, since dropdowns always have a value!
+        if (!payload.topic) {
+            alert("Please enter a Presentation Topic before generating.");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "⏳ Generating AI Slides... (Please wait)";
+        status.innerText = "";
+        status.style.color = "#3498db";
+
+        try {
+            // 1. Tell Node.js to build the presentation
+            const response = await fetch("/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to generate presentation. Check server logs.");
+            }
+
+            // 2. If successful, trigger the download
+            status.style.color = "#27ae60";
+            status.innerText = "✅ Success! Downloading presentation...";
+            window.location.href = "/download";
+
+        } catch (error) {
+            console.error(error);
+            status.style.color = "#e74c3c";
+            status.innerText = "❌ Error: " + error.message;
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Generate Presentation";
+        }
+    }
+</script>
+
+</body>
+</html>
